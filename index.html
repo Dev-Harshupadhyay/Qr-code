@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI QR Generator | Smart & Secure</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { 
+            background-color: var(--dark); 
+            color: white; 
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.8);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .brand { font-size: 24px; font-weight: 800; letter-spacing: -1px; background: linear-gradient(to right, #00d2ff, #92fe9d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
+
+        /* --- Intro Section --- */
+        .intro-box { text-align: center; margin-bottom: 40px; }
+        .intro-box h1 { font-size: 32px; font-weight: 800; margin-bottom: 15px; }
+        .intro-box p { color: #94a3b8; line-height: 1.6; font-size: 15px; }
+
+        /* --- Main Form Card --- */
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #38bdf8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .field {
+            display: flex; align-items: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; padding: 0 15px; transition: 0.3s;
+        }
+        .field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.1); }
+        
+        input, select {
+            background: transparent; border: none; color: white; padding: 14px 0; width: 100%; outline: none; font-size: 16px;
+        }
+        .vpa-split { display: flex; align-items: center; gap: 10px; width: 100%; }
+        .at-symbol { font-weight: bold; color: var(--primary); font-size: 20px; }
+
+        .btn-generate {
+            width: 100%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none;
+            padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 15px -3px rgba(0, 210, 255, 0.3);
+        }
+        .btn-generate:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* --- Result Section --- */
+        #resultArea { display: none; margin-top: 30px; text-align: center; animation: slideUp 0.5s ease; }
+        #qrcode { 
+            background: white; padding: 20px; border-radius: 20px; display: inline-block; 
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.4); border: 4px solid #fff;
+        }
+        .result-info { margin-top: 20px; }
+        .result-info h3 { font-size: 18px; color: #22c55e; margin-bottom: 5px; }
+        .result-info p { color: #94a3b8; font-size: 14px; }
+
+        /* --- Privacy Alert --- */
+        .privacy-note { margin-top: 30px; padding: 15px; background: rgba(56, 189, 248, 0.1); border-radius: 12px; font-size: 13px; color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.2); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { text-align: center; padding: 40px; color: #475569; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">CINE-PAY PRO</div>
+</header>
+
+<div class="container">
+    <div class="intro-box">
+        <h1>Create Your UPI QR</h1>
+        <p>Bhai, apni UPI details bharo aur turant apna professional QR Code pao. Ise scan karke koi bhi aapko direct payment kar sakta hai.</p>
+    </div>
+
+    <div class="card">
+        <div class="input-group">
+            <label>Name (A/C Holder)</label>
+            <div class="field">
+                <input type="text" id="pn" placeholder="Harsh Upadhyay">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>UPI ID (VPA)</label>
+            <div class="vpa-split">
+                <div class="field" style="flex: 2;">
+                    <input type="text" id="pa" placeholder="username">
+                </div>
+                <span class="at-symbol">@</span>
+                <div class="field" style="flex: 1.5;">
+                    <input type="text" id="psp" placeholder="handle (ybl, sbi, etc.)">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Amount (Optional)</label>
+            <div class="field">
+                <input type="number" id="am" placeholder="₹ Enter amount (Khali chhod dein if not fixed)">
+            </div>
+        </div>
+
+        <button class="btn-generate" onclick="generateModernQR()">Generate QR Code</button>
+    </div>
+
+    <div id="resultArea">
+        <div id="qrcode"></div>
+        <div class="result-info">
+            <h3>QR Ready to Pay!</h3>
+            <p id="vpaLabel"></p>
+            <button class="btn-generate" style="background: #334155; margin-top: 20px;" onclick="window.print()">Download / Print</button>
+        </div>
+    </div>
+
+    <div class="privacy-note">
+        <b>🔒 Privacy Guaranteed:</b> Bhai, ye generator aapka data kahin save nahi karta. QR Code seedha aapke browser mein banta hai. Safe aur secure!
+    </div>
+</div>
+
+<footer>
+    Designed for Harsh Bhai • UPI QR Pro v2.0 • 2026
+</footer>
+
+<script>
+    function generateModernQR() {
+        const name = document.getElementById('pn').value.trim();
+        const vpaUser = document.getElementById('pa').value.trim();
+        const vpaHandle = document.getElementById('psp').value.trim();
+        const amount = document.getElementById('am').value.trim();
+
+        if(!name || !vpaUser || !vpaHandle) {
+            alert("Bhai, Details toh poori daalo!");
+            return;
+        }
+
+        const fullVPA = `${vpaUser}@${vpaHandle}`;
+        // UPI Deep Link Standard
+        let upiLink = `upi://pay?pa=${fullVPA}&pn=${encodeURIComponent(name)}&cu=INR`;
+        if(amount) upiLink += `&am=${amount}`;
+
+        const resultArea = document.getElementById('resultArea');
+        const qrcodeDiv = document.getElementById('qrcode');
+        
+        qrcodeDiv.innerHTML = ""; // Clear old QR
+        resultArea.style.display = "block";
+        document.getElementById('vpaLabel').innerText = "VPA: " + fullVPA;
+
+        // Create QR
+        new QRCode(qrcodeDiv, {
+            text: upiLink,
+            width: 250,
+            height: 250,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Scroll to QR
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
